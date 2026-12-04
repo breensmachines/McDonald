@@ -121,7 +121,7 @@ function steps(){
   if (S.age === "<12") pres.push(["adem","First event was ADEM","encephalopathy, multifocal"]);
   const presStep = { key:"pres", title:"Presentation", hint:"", opts:pres };
   const mimicStep = { key:"mimic", title:"Better explanation ruled out?", hint:"No red flags. Think " + mimicText() + ".",
-    opts:[["yes","Yes"],["no","Not yet"]] };
+    opts:[["yes","Yes"],["unsure","Not sure"]] };
   if (S.age === "50+") L.push(mimicStep, presStep); else L.push(presStep, mimicStep);
   L.push({ key:"regions", multi:REGIONS, title:"Regions with typical lesions", hint:"Tap all that apply, then Done. Symptomatic lesions count." });
   if (S.pres === "prog" && S.regions.has("cord")) L.push({ key:"cord2", title:"Two or more cord lesions?", hint:"In progressive onset, ≥2 cord lesions satisfy DIS on their own.",
@@ -152,7 +152,6 @@ function reset(key){
 }
 function stop(){
   if (S.pres === "adem") return true;
-  if (S.mimic === "no") return true;
   return false;
 }
 
@@ -282,11 +281,10 @@ function showResult(m){
   let html = "";
   if (S.pres === "adem"){
     html = `<p class="verdict no">Not MS yet</p><ul class="path"><li>First event was ADEM</li><li>Needs a new MS-typical attack, or new typical T2 lesions, more than 90 days after ADEM onset</li></ul><div class="flag">Test MOG-IgG</div>`;
-  } else if (S.mimic === "no"){
-    html = `<p class="verdict no">Stop: rule out mimics first</p><ul class="path"><li>The criteria only apply when nothing explains it better</li><li>Think ${esc(mimicText())}</li></ul>`;
   } else {
     const e = evaluate();
-    html = `<p class="verdict ${e.met ? "met" : "no"}">${e.met ? "Criteria met: MS" : "Criteria not met"}</p>
+    html = `<p class="verdict ${e.met ? "met" : "no"}">${e.met ? (S.mimic === "unsure" ? "Criteria met, if mimics are excluded" : "Criteria met: MS") : "Criteria not met"}</p>
+      ${S.mimic === "unsure" ? `<div class="rec no">Better explanation not yet ruled out. The criteria only apply once nothing explains it better. Think ${esc(mimicText())}.</div>` : ""}
       <ul class="path">${e.path.map(p => `<li>${esc(p)}</li>`).join("")}</ul>
       ${e.extraRec ? `<div class="rec ${e.extraRec.ok ? "ok" : "no"}">${esc(e.extraRec.text)}</div>` : ""}
       ${e.flags.map(f => `<div class="flag">${esc(f)}</div>`).join("")}
